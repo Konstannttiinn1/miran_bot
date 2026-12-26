@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     dealer_test_daily_limit: int = 10
     dealer_test_timezone: str = "Asia/Tehran"
 
+    # Reversible wind-down: stop new sales, keep paid fulfilment and subscriptions.
+    sales_closed: bool = False
+
     # New database-backed storefront. Leave OFF until all payment paths are verified.
     dynamic_catalog_enabled: bool = False
     # Custom limits and Internal Squads must be explicitly approved before sales.

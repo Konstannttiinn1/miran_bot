@@ -1076,6 +1076,8 @@ async def create_order(
     The original amount is authoritative unless this is a customer subscription
     purchase. The discounted amount and bank quote are saved together.
     """
+    if settings.sales_closed:
+        raise ValueError("New sales are closed")
     async with async_session_factory() as session:
         async with session.begin():
             # Validate and reprice the published catalogue product INSIDE the

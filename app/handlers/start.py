@@ -17,6 +17,7 @@ from app.handlers.states import Purchase
 from app.keyboards.builders import (admin_menu_kb, back_kb, dealer_menu_kb, raw_btn,
                                     language_kb, plans_kb, sub_link_kb)
 from app.middlewares.i18n import I18nMiddleware, get_text
+from app.middlewares.sales_closure import closure_notice
 from app.repositories import db_repo
 from app.services.subscription import grant_vpn
 from app.services.vpn_provider import reset_subscription_link, subscription_link
@@ -38,6 +39,8 @@ EMPTY_KB = InlineKeyboardMarkup(inline_keyboard=[])
 async def cmd_start(message: types.Message, t, lang, db_user, state: FSMContext):
     await clear_broadcast_draft(state)
     await clear_catalog_draft(state)
+    if settings.sales_closed:
+        await message.answer(closure_notice(lang))
     if message.from_user.id in settings.admin_list:
         await message.answer(
             "👑 Админ-меню:\n🔧 /testvpn | /setdealer | /topup",

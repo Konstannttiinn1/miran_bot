@@ -3,6 +3,7 @@ import logging
 
 from app.bot import bot, dp
 from app.database.engine import init_db
+from app.middlewares.sales_closure import SalesClosureMiddleware
 from app.handlers.admin import router as admin_router
 from app.handlers.broadcast import router as broadcast_router
 from app.handlers.commercial_catalog import router as catalog_router
@@ -23,6 +24,10 @@ logging.basicConfig(level=logging.INFO)
 
 async def main():
     await init_db()
+    closure = SalesClosureMiddleware()
+    dp.callback_query.outer_middleware(closure)
+    dp.message.outer_middleware(closure)
+    dp.pre_checkout_query.outer_middleware(closure)
     dp.include_router(start_router)
     dp.include_router(broadcast_router)
     dp.include_router(catalog_router)

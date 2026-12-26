@@ -5,6 +5,8 @@ from html import escape as h
 from sqlalchemy import select
 
 from app.bot import bot
+from app.config import settings
+from app.middlewares.sales_closure import closure_notice
 from app.database.engine import async_session_factory
 from app.database.models import Subscription, utcnow
 from app.middlewares.i18n import get_text
@@ -20,6 +22,15 @@ async def _send(user, key: str, sub) -> None:
             lang, "customer_primary" if sub.is_primary else "customer_unnamed",
             id=sub.id,
         )
+        if settings.sales_closed:
+            date = sub.expire_at.strftime("%d.%m.%Y")
+            expiry = {
+                "fa": f"تاریخ انقضا: {date}",
+                "ru": f"Дата окончания: {date}",
+                "en": f"Expiry date: {date}",
+            }.get(lang, f"تاریخ انقضا: {date}")
+            await bot.send_message(user.telegram_id, f"📱 <b>{h(label)}</b>\n{expiry}\n\n{closure_notice(lang)}")
+            return
         await bot.send_message(
             user.telegram_id,
             f"📱 <b>{h(label)}</b>\n" + get_text(
